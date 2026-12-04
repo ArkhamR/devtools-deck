@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0c10" />
+    <title>DevTools Deck — Offline Monochrome Developer Toolkit</title>
+    <meta
+      name="description"
+      content="Offline developer utilities: JSON formatter & structural diff, live Regex lab, JWT inspector, WebCrypto SHA hasher, WCAG contrast checker, and Unix timestamps."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">&gt;_</span>
+          <div>
+            <h1>DevTools Deck</h1>
+            <p class="subtitle">Offline developer utilities &middot; dark monochrome</p>
+          </div>
+        </div>
+        <a class="ghost-link" href="https://github.com/ArkhamR/devtools-deck" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>
+      </div>
+    </header>
+
+    <main class="container layout">
+      <aside class="sidebar" role="tablist" aria-label="Developer tools">
+        <button class="nav-btn active" role="tab" aria-selected="true" data-tool="json" type="button">01 &middot; JSON Format &amp; Diff</button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-tool="regex" type="button">02 &middot; Regex Lab</button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-tool="jwt" type="button">03 &middot; JWT Inspector</button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-tool="crypto" type="button">04 &middot; Hash &amp; UUID</button>
+        <button class="nav-btn" role="tab" aria-selected="false" data-tool="color" type="button">05 &middot; Contrast &amp; Time</button>
+      </aside>
+
+      <section class="stage">
+        <!-- 1. JSON -->
+        <div class="tool-panel active" id="tool-json">
+          <div class="panel-head">
+            <h2>JSON Formatter &amp; Structural Diff</h2>
+            <div class="btn-row">
+              <button class="btn secondary" id="json-sample" type="button">Sample</button>
+              <button class="btn secondary" id="json-pretty" type="button">Format</button>
+              <button class="btn secondary" id="json-sort" type="button">Sort Keys</button>
+              <button class="btn secondary" id="json-min" type="button">Minify</button>
+              <button class="btn primary" id="json-diff-btn" type="button">Compare Diff</button>
+            </div>
+          </div>
+          <div class="two-col">
+            <label class="box">
+              <span class="box-title">LEFT / PRIMARY JSON</span>
+              <textarea id="json-left" spellcheck="false" placeholder='{"name": "ArkhamR", "version": 1}'></textarea>
+            </label>
+            <label class="box">
+              <span class="box-title">RIGHT JSON (FOR DIFF)</span>
+              <textarea id="json-right" spellcheck="false" placeholder='{"name": "ArkhamR", "version": 2}'></textarea>
+            </label>
+          </div>
+          <pre id="json-output" class="output-pre" aria-live="polite">Ready.</pre>
+        </div>
+
+        <!-- 2. REGEX -->
+        <div class="tool-panel" id="tool-regex" hidden>
+          <div class="panel-head">
+            <h2>Regex Live Lab</h2>
+            <button class="btn secondary" id="regex-sample" type="button">Load Sample</button>
+          </div>
+          <div class="inline-grid">
+            <label class="field grow">
+              <span>Pattern</span>
+              <input id="regex-pattern" type="text" placeholder="([a-z0-9._-]+)@([a-z.-]+)" />
+            </label>
+            <label class="field narrow">
+              <span>Flags</span>
+              <input id="regex-flags" type="text" value="gi" maxlength="6" />
+            </label>
+          </div>
+          <label class="box">
+            <span class="box-title">TEST STRING</span>
+            <textarea id="regex-text" spellcheck="false" placeholder="Type or paste text to test against the pattern..."></textarea>
+          </label>
+          <div class="box">
+            <div class="box-title">MATCH PREVIEW (<span id="regex-count">0 matches</span>)</div>
+            <div id="regex-preview" class="preview-box mono"></div>
+          </div>
+          <pre id="regex-groups" class="output-pre"></pre>
+        </div>
+
+        <!-- 3. JWT -->
+        <div class="tool-panel" id="tool-jwt" hidden>
+          <div class="panel-head">
+            <h2>JWT Token Inspector</h2>
+            <button class="btn secondary" id="jwt-sample" type="button">Load Demo JWT</button>
+          </div>
+          <label class="box">
+            <span class="box-title">ENCODED JWT (CLIENT-SIDE DECODE ONLY)</span>
+            <textarea id="jwt-input" class="short-ta" spellcheck="false" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+          </label>
+          <p id="jwt-status" class="status mono"></p>
+          <div class="two-col">
+            <div class="box">
+              <span class="box-title">HEADER</span>
+              <pre id="jwt-header" class="output-pre borderless">{}</pre>
+            </div>
+            <div class="box">
+              <span class="box-title">PAYLOAD</span>
+              <pre id="jwt-payload" class="output-pre borderless">{}</pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. CRYPTO -->
+        <div class="tool-panel" id="tool-crypto" hidden>
+          <div class="panel-head">
+            <h2>WebCrypto Hash &amp; UUID v4</h2>
+            <div class="btn-row">
+              <label class="btn secondary file-btn">
+                Hash File
+                <input id="hash-file" type="file" hidden />
+              </label>
+              <button class="btn primary" id="uuid-gen" type="button">Generate 5 UUIDs</button>
+            </div>
+          </div>
+          <label class="box">
+            <span class="box-title">INPUT TEXT (OR PICK A FILE ABOVE)</span>
+            <textarea id="hash-input" class="short-ta" spellcheck="false" placeholder="Type text to compute SHA-256 / SHA-384 / SHA-512 locally..."></textarea>
+          </label>
+          <div class="hash-rows mono">
+            <div class="hash-row"><span>SHA-256</span><code id="hash-256">&mdash;</code></div>
+            <div class="hash-row"><span>SHA-384</span><code id="hash-384">&mdash;</code></div>
+            <div class="hash-row"><span>SHA-512</span><code id="hash-512">&mdash;</code></div>
+          </div>
+          <div class="box">
+            <span class="box-title">CRYPTOGRAPHIC UUID V4</span>
+            <pre id="uuid-list" class="output-pre borderless"></pre>
+          </div>
+        </div>
+
+        <!-- 5. COLOR & TIMESTAMP -->
+        <div class="tool-panel" id="tool-color" hidden>
+          <div class="panel-head">
+            <h2>WCAG Color Contrast &amp; Unix Timestamp</h2>
+          </div>
+          <div class="two-col">
+            <div class="box pad">
+              <span class="box-title clean">COLOR CONTRAST CHECKER</span>
+              <div class="inline-grid">
+                <label class="field grow">
+                  <span>Foreground HEX</span>
+                  <input id="color-fg" type="text" value="#F0F6FC" />
+                </label>
+                <label class="field grow">
+                  <span>Background HEX</span>
+                  <input id="color-bg" type="text" value="#0D1117" />
+                </label>
+              </div>
+              <div id="contrast-swatch" class="swatch">
+                <strong>The quick brown fox jumps over the lazy dog.</strong>
+                <span class="mono" id="contrast-meta">Ratio: 17.6:1 · AAA Pass</span>
+              </div>
+              <pre id="color-values" class="output-pre"></pre>
+            </div>
+
+            <div class="box pad">
+              <span class="box-title clean">UNIX TIMESTAMP CONVERTER</span>
+              <div class="inline-grid">
+                <label class="field grow">
+                  <span>Unix (sec / ms) or ISO Date</span>
+                  <input id="ts-input" type="text" placeholder="1796368000" />
+                </label>
+                <button id="ts-now" class="btn secondary align-end" type="button">Now</button>
+              </div>
+              <pre id="ts-output" class="output-pre"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

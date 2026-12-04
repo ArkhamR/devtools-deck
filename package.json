@@ -1,0 +1,19 @@
+{
+  "name": "devtools-deck",
+  "version": "1.0.0",
+  "description": "Offline monochrome developer Swiss Army knife: JSON diff/format, Regex lab, JWT inspector, WebCrypto hasher, WCAG contrast, and Unix timestamps.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "developer-tools",
+    "json-diff",
+    "regex-tester",
+    "jwt-decoder",
+    "wcag-contrast",
+    "offline"
+  ],
+  "author": "ArkhamR",
+  "license": "MIT"
+}
